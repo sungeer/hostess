@@ -18,6 +18,8 @@ python -m pip install pytest python-dotenv httpx2
 # run
 C:\Pojo\hostess\.venv\Scripts\python.exe C:\Pojo\hostess\run.py
 
+/c/Pojo/hostess/.venv/Scripts/python.exe /c/Pojo/hostess/run.py
+
 
 
 脚本'C:\Users\Administrator\Desktop\test.py'写的是否有bug？
