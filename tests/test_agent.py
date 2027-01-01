@@ -46,6 +46,7 @@ def test_direct_final_answer(tmp_path, monkeypatch):
     assert calls[0]['messages'][0] == {'role': 'user', 'content': 'hi'}
     assert {item['function']['name'] for item in calls[0]['tools']} == {
         'read_file', 'write_file', 'apply_patch', 'list_dir', 'find_files', 'grep', 'exec',
+        'web_search', 'web_fetch',
     }
 
 

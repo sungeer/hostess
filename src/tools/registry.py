@@ -1,4 +1,14 @@
-from src.tools import apply_patch, bash, find_files, grep, list_dir, read_file, write_file
+from src.tools import (
+    apply_patch,
+    bash,
+    find_files,
+    grep,
+    list_dir,
+    read_file,
+    web_fetch,
+    web_search,
+    write_file,
+)
 from src.tools.result import ToolResult
 from src.tools.validate import validate
 
@@ -10,6 +20,8 @@ TOOL_MODULES = (
     find_files,
     grep,
     bash,
+    web_search,
+    web_fetch,
 )
 
 
