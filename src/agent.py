@@ -46,10 +46,9 @@ def run(user_input: str, memory: Memory, tools: Tools, max_steps: int = MAX_STEP
 
             for call in tool_calls:
                 name = (call.get('function') or {}).get('name', '')
-                print(f'* [step-{step}] tool call, name={name}', flush=True)
+                print(f'* [step-{step}] tool use, name={name}', flush=True)
 
                 result = _run_tool(tools, call)
-                print(f'* [step-{step}] tool result, result={str(result)[:100]}', flush=True)
 
                 memory.add({
                     'role': 'tool',
