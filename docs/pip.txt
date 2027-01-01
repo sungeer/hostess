@@ -16,7 +16,7 @@ python -m pip install pytest python-dotenv httpx2
 
 
 # run
-C:\Projects\hostess\.venv\Scripts\python.exe C:\Projects\hostess\run.py
+C:\Pojo\hostess\.venv\Scripts\python.exe C:\Pojo\hostess\run.py
 
 
 
