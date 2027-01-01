@@ -1,0 +1,24 @@
+
+
+pip cache purge  # 清除缓存
+
+pip freeze > requirements.txt
+pip install -r requirements.txt
+
+
+
+python -m pip install --upgrade httpx2
+
+
+
+python -m pip install pytest python-dotenv httpx2
+
+
+
+# run
+C:\Projects\hostess\.venv\Scripts\python.exe C:\Projects\hostess\run.py
+
+
+
+脚本'C:\Users\Administrator\Desktop\test.py'写的是否有bug？
+
