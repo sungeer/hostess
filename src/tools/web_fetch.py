@@ -1,6 +1,6 @@
 from src.http import httpx
 from src.tools.result import ToolResult
-from src.tools.web_common import normalize, strip_tags, validate_url
+from src.tools.web_common import normalize, strip_tags, validate_url, validate_url_target
 
 DEFAULT_MAX_CHARS = 50_000
 TIMEOUT = 30.0
@@ -28,6 +28,9 @@ def run(workspace, url: str, max_chars: int = DEFAULT_MAX_CHARS) -> ToolResult:
     ok, error = validate_url(url)
     if not ok:
         return ToolResult.error(f'错误：URL 不合法 — {error}')
+    ok, error = validate_url_target(url)
+    if not ok:
+        return ToolResult.error(f'错误：URL 被拦截 — {error}')
 
     try:
         client = httpx.get_client()

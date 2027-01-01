@@ -18,7 +18,7 @@ def main() -> None:
     print('* An agentic tool that lives in your terminal.')
     print('* Press /exit to quit, /clear to clear memory')
 
-    tools = Tools(os.getcwd(), bash_path=settings.BASH_PATH)
+    tools = Tools(os.getcwd())
 
     system_message = {'role': 'system', 'content': system_prompt}
     memory = Memory()

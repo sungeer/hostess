@@ -8,7 +8,6 @@ system_prompt = textwrap.dedent('''
     - 读写文件只用提供的工具，路径使用相对工作区的 POSIX 风格路径
     - 先 list_dir / find_files / grep 定位，再用 read_file 读内容
     - 新建文档用 write_file；修改已有文档用 apply_patch，replace 的 old_text 必须唯一匹配
-    - 只有需要执行命令验证时才用 exec
     - 讨论方案前先读相关材料，结论基于材料；不确定的地方明确说不确定
     - 方案文档写清目标、改动文件、约束和验收方式，方便后续按文档执行
 

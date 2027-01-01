@@ -1,6 +1,8 @@
+import socket
+
 from src.tools import web_search
 from src.tools.registry import Tools
-from src.tools.web_common import validate_url
+from src.tools.web_common import validate_url, validate_url_target
 from src.tools.web_fetch import _BANNER
 
 
@@ -68,3 +70,65 @@ def test_web_fetch_rejects_bad_url_without_network(tmp_path):
 
 def test_web_fetch_banner_constant():
     assert '外部内容' in _BANNER
+
+
+def test_validate_url_target_blocks_private_ip_literals():
+    for url in [
+        'http://127.0.0.1/',
+        'http://127.0.0.1:8080/x',
+        'http://192.168.1.1/',
+        'http://10.0.0.1/',
+        'http://172.16.0.1/',
+        'http://169.254.169.254/latest/meta-data/',
+        'http://0.0.0.0/',
+        'http://224.0.0.1/',
+        'http://240.0.0.1/',
+        'http://[::1]/',
+        'http://[::ffff:127.0.0.1]/',
+        'http://[fc00::1]/',
+        'http://[fe80::1]/',
+    ]:
+        ok, error = validate_url_target(url)
+        assert ok is False, url
+        assert '拦截' in error, url
+
+
+def test_validate_url_target_blocks_localhost():
+    ok, error = validate_url_target('http://localhost:8080/')
+    assert ok is False
+    assert '拦截' in error
+
+
+def test_validate_url_target_blocks_non_canonical_ip_literals():
+    for url in ['http://0x7f000001/', 'http://2130706433/', 'http://127.1/']:
+        ok, error = validate_url_target(url)
+        assert ok is False, url
+        assert '拦截' in error, url
+
+
+def test_validate_url_target_allows_public_ip_literal():
+    ok, error = validate_url_target('http://8.8.8.8/')
+    assert ok is True
+
+
+def test_validate_url_target_blocks_domain_resolving_to_private(monkeypatch):
+    def fake_getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
+        return [(socket.AF_INET, socket.SOCK_STREAM, 0, '', ('10.0.0.5', 0))]
+    monkeypatch.setattr(socket, 'getaddrinfo', fake_getaddrinfo)
+    ok, error = validate_url_target('http://internal.example.com/')
+    assert ok is False
+    assert '内网' in error
+
+
+def test_validate_url_target_allows_public_domain(monkeypatch):
+    def fake_getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
+        return [(socket.AF_INET, socket.SOCK_STREAM, 0, '', ('93.184.216.34', 0))]
+    monkeypatch.setattr(socket, 'getaddrinfo', fake_getaddrinfo)
+    ok, error = validate_url_target('http://example.com/')
+    assert ok is True
+
+
+def test_web_fetch_blocks_private_url_without_network(tmp_path):
+    result = Tools(tmp_path).execute('web_fetch', {'url': 'http://192.168.1.1/'})
+    assert result.is_error is True
+    assert '拦截' in result
