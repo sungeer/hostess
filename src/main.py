@@ -21,9 +21,13 @@ def main() -> None:
     workspace = os.getcwd()
     tools = Tools(workspace)
 
+    prompt = system_prompt.replace(
+        '{workspace}', workspace.replace(os.sep, '/')
+    )
+
     system_message = {
         'role': 'system',
-        'content': system_prompt + f'\n\n# 当前工作区\n{workspace.replace(os.sep, "/")}',
+        'content': prompt,
     }
     memory = Memory()
     memory.add(system_message)

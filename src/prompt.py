@@ -14,4 +14,7 @@ system_prompt = textwrap.dedent('''
     # 风格
     - 简洁，直接给结论和方案，不写废话
     - 保持与现有文档一致的术语和结构
+
+    # 当前工作区
+    {workspace}
 ''').strip()
