@@ -25,7 +25,7 @@ PARAMETERS = {
 def run(workspace, path: str, offset: int = 1, limit: int | None = None) -> ToolResult:
     """读文本文件，限制单行和总字符数，避免撑爆上下文。"""
     try:
-        target = resolve_path(workspace, path)
+        target = resolve_path(workspace, path, allow_outside=True)
     except ValueError as exc:
         return ToolResult.error(f'错误：{exc}')
 

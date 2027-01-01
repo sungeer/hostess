@@ -104,7 +104,7 @@ def run(
     offset: int = 0,
 ) -> ToolResult:
     try:
-        target = resolve_path(workspace, path)
+        target = resolve_path(workspace, path, allow_outside=True)
     except ValueError as exc:
         return ToolResult.error(f'错误：{exc}')
     if not target.exists():

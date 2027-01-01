@@ -41,7 +41,7 @@ def _walk(directory: Path, prefix: str, recursive: bool, entries: list[str]) -> 
 
 def run(workspace, path: str, recursive: bool = False, max_entries: int | None = None) -> ToolResult:
     try:
-        target = resolve_path(workspace, path)
+        target = resolve_path(workspace, path, allow_outside=True)
     except ValueError as exc:
         return ToolResult.error(f'错误：{exc}')
 

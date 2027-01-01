@@ -18,9 +18,13 @@ def main() -> None:
     print('* An agentic tool that lives in your terminal.')
     print('* Press /exit to quit, /clear to clear memory')
 
-    tools = Tools(os.getcwd())
+    workspace = os.getcwd()
+    tools = Tools(workspace)
 
-    system_message = {'role': 'system', 'content': system_prompt}
+    system_message = {
+        'role': 'system',
+        'content': system_prompt + f'\n\n# 当前工作区\n{workspace.replace(os.sep, "/")}',
+    }
     memory = Memory()
     memory.add(system_message)
 

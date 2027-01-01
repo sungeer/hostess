@@ -58,12 +58,13 @@ def test_find_files_no_match(tmp_path):
     assert result == '未找到匹配文件'
 
 
-def test_find_files_rejects_escape(tmp_path):
+def test_find_files_allows_outside(tmp_path):
+    (tmp_path / 'outer.md').write_text('x', encoding='utf-8')
     workspace = tmp_path / 'ws'
     workspace.mkdir()
     result = Tools(workspace).execute('find_files', {'path': '..'})
-    assert result.is_error is True
-    assert '路径越出工作区' in result
+    assert result.is_error is False
+    assert 'outer.md' in result
 
 
 def test_find_files_missing_path(tmp_path):
@@ -156,9 +157,10 @@ def test_grep_truncates_long_lines(tmp_path, monkeypatch):
     assert result == 'a.txt:1: needle-xxx...'
 
 
-def test_grep_rejects_escape(tmp_path):
+def test_grep_allows_outside(tmp_path):
+    (tmp_path / 'outer.txt').write_text('needle here', encoding='utf-8')
     workspace = tmp_path / 'ws'
     workspace.mkdir()
-    result = Tools(workspace).execute('grep', {'pattern': 'x', 'path': '..'})
-    assert result.is_error is True
-    assert '路径越出工作区' in result
+    result = Tools(workspace).execute('grep', {'pattern': 'needle', 'path': '..'})
+    assert result.is_error is False
+    assert 'needle' in result

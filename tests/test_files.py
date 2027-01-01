@@ -51,13 +51,13 @@ def test_read_file_directory(tmp_path):
     assert '不是文件：sub' in result
 
 
-def test_read_file_rejects_escape(tmp_path):
+def test_read_file_allows_outside(tmp_path):
     (tmp_path / 'outside.txt').write_text('secret', encoding='utf-8')
     workspace = tmp_path / 'ws'
     workspace.mkdir()
     result = make_tools(workspace).execute('read_file', {'path': '../outside.txt'})
-    assert result.is_error is True
-    assert '路径越出工作区' in result
+    assert result.is_error is False
+    assert 'secret' in result
 
 
 def test_read_file_rejects_binary(tmp_path):
@@ -174,12 +174,14 @@ def test_list_dir_rejects_file(tmp_path):
     assert '不是目录：a.txt' in result
 
 
-def test_list_dir_rejects_escape(tmp_path):
+def test_list_dir_allows_outside(tmp_path):
+    (tmp_path / 'outer').mkdir()
+    (tmp_path / 'outer' / 'a.txt').write_text('x', encoding='utf-8')
     workspace = tmp_path / 'ws'
     workspace.mkdir()
-    result = make_tools(workspace).execute('list_dir', {'path': '..'})
-    assert result.is_error is True
-    assert '路径越出工作区' in result
+    result = make_tools(workspace).execute('list_dir', {'path': '../outer'})
+    assert result.is_error is False
+    assert 'a.txt' in result
 
 
 def test_list_dir_empty(tmp_path):
