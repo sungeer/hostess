@@ -31,7 +31,7 @@ def run(user_input: str, memory: Memory, tools: Tools) -> str:
     try:
         while True:
             step += 1
-            print(f'* [step-{step}] touch llm, start', flush=True)
+            print(f'* [step-{step}] touch llm', flush=True)
 
             message = llm.chat(memory, tools.schemas())
             memory.add(message)
@@ -40,7 +40,7 @@ def run(user_input: str, memory: Memory, tools: Tools) -> str:
 
             if not tool_calls:
                 content = message.get('content') or ''
-                print(f'* [step-{step}] final, end', flush=True)
+                print(f'* [step-{step}] final', flush=True)
                 return content
 
             for call in tool_calls:
