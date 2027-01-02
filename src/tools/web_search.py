@@ -1,7 +1,7 @@
 import re
+import requests
 from urllib.parse import parse_qs, unquote, urlparse
 
-from src.http import httpx
 from src.tools.result import ToolResult
 from src.tools.web_common import normalize, strip_tags
 
@@ -63,13 +63,11 @@ def _format_results(query: str, items: list[dict], count: int) -> str:
 
 def run(workspace, query: str, count: int = DEFAULT_COUNT) -> ToolResult:
     try:
-        client = httpx.get_client()
-        response = client.get(
+        response = requests.get(
             SEARCH_URL,
             params={'q': query},
             headers={'User-Agent': USER_AGENT},
-            timeout=TIMEOUT,
-            follow_redirects=True,
+            timeout=TIMEOUT
         )
     except RuntimeError as exc:
         return ToolResult.error(f'错误：HTTP 客户端未初始化 — {exc}')

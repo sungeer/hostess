@@ -1,6 +1,9 @@
+import requests
+
 from src import settings
-from src.http import httpx
 from src.memory import Memory
+
+TIMEOUT = (5.0, 300.0)
 
 
 def chat(memory: Memory, tools: list) -> dict:
@@ -26,8 +29,12 @@ def chat(memory: Memory, tools: list) -> dict:
         }
     }
 
-    client = httpx.get_client()
-    response = client.post(url, headers=headers, json=payload)
+    response = requests.post(
+        url,
+        headers=headers,
+        json=payload,
+        timeout=TIMEOUT
+    )
 
     if response.status_code >= 400:
         raise RuntimeError(f'LLM 返回 HTTP {response.status_code}：{response.text[:500]}')

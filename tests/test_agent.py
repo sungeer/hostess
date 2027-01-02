@@ -167,19 +167,3 @@ def test_llm_exception_after_tool_step_rolls_back_whole_turn(tmp_path, monkeypat
         agent.run('hi', memory, Tools(tmp_path))
 
     assert memory.get_messages() == [{'role': 'system', 'content': 'sys'}]
-
-
-def test_max_steps_limit(tmp_path, monkeypatch):
-    calls = make_fake_llm(monkeypatch, [
-        {'role': 'assistant', 'content': None, 'tool_calls': [
-            tool_call('list_dir', '{"path": "."}'),
-        ]},
-        {'role': 'assistant', 'content': None, 'tool_calls': [
-            tool_call('list_dir', '{"path": "."}'),
-        ]},
-    ])
-    memory = Memory()
-    result = agent.run('x', memory, Tools(tmp_path), max_steps=2)
-
-    assert len(calls) == 2
-    assert '已达工具调用上限（2 轮）' in result

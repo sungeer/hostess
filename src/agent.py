@@ -5,9 +5,6 @@ from src.memory import Memory
 from src.tools.registry import Tools
 from src.tools.result import ToolResult
 
-MAX_STEPS = 100
-
-
 def _run_tool(tools: Tools, call: dict) -> ToolResult:
     """解析一条 tool_call 并执行，参数错误也返回错误结果不抛异常。"""
     function = call.get('function') or {}
@@ -25,13 +22,15 @@ def _run_tool(tools: Tools, call: dict) -> ToolResult:
     return tools.execute(name, args)
 
 
-def run(user_input: str, memory: Memory, tools: Tools, max_steps: int = MAX_STEPS) -> str:
-    """一次用户输入对应的工具调用循环。"""
+def run(user_input: str, memory: Memory, tools: Tools) -> str:
+    """一次用户输入对应的工具调用循环，直到模型给出最终答案或被打断。"""
     before = len(memory.get_messages())
     memory.add({'role': 'user', 'content': user_input})
 
+    step = 0
     try:
-        for step in range(1, max_steps + 1):
+        while True:
+            step += 1
             print(f'* [step-{step}] touch llm, start', flush=True)
 
             message = llm.chat(memory, tools.schemas())
@@ -55,8 +54,6 @@ def run(user_input: str, memory: Memory, tools: Tools, max_steps: int = MAX_STEP
                     'tool_call_id': call.get('id', ''),
                     'content': str(result),
                 })
-    except Exception:
+    except (KeyboardInterrupt, Exception):
         memory.truncate(before)
         raise
-
-    return f'* 已达工具调用上限（{max_steps} 轮），本轮中断。可以回复「继续」接着做。'

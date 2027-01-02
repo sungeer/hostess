@@ -1,4 +1,5 @@
-from src.http import httpx
+import requests
+
 from src.tools.result import ToolResult
 from src.tools.web_common import normalize, strip_tags, validate_url, validate_url_target
 
@@ -33,12 +34,10 @@ def run(workspace, url: str, max_chars: int = DEFAULT_MAX_CHARS) -> ToolResult:
         return ToolResult.error(f'错误：URL 被拦截 — {error}')
 
     try:
-        client = httpx.get_client()
-        response = client.get(
+        response = requests.get(
             url,
             headers={'User-Agent': USER_AGENT},
-            timeout=TIMEOUT,
-            follow_redirects=True,
+            timeout=TIMEOUT
         )
     except RuntimeError as exc:
         return ToolResult.error(f'错误：HTTP 客户端未初始化 — {exc}')
