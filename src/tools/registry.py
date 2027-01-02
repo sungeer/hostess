@@ -1,5 +1,6 @@
 from src.tools import (
     apply_patch,
+    bash,
     clock,
     find_files,
     grep,
@@ -22,6 +23,7 @@ TOOL_MODULES = (
     web_search,
     web_fetch,
     clock,
+    bash,
 )
 
 

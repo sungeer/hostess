@@ -1,4 +1,9 @@
 import os
+import time
+
+from rich.console import Console
+from rich.markdown import Markdown
+from rich.panel import Panel
 
 from src import settings
 from src.agent import run as run_agent
@@ -8,12 +13,19 @@ from src.tools.registry import Tools
 
 
 def main() -> None:
+    console = Console()
+
     if not (settings.LLM_BASE_URL and settings.LLM_KEY and settings.LLM_MODEL):
-        print('* 缺少模型配置：请在 .env 里设置 LLM_BASE_URL / LLM_KEY / LLM_MODEL')
+        console.print(
+            '[red]* 缺少模型配置：请在 .env 里设置 '
+            'LLM_BASE_URL / LLM_KEY / LLM_MODEL[/red]'
+        )
         return
 
-    print('* An agentic tool that lives in your terminal.')
-    print('* Press /exit to quit, /clear to clear memory')
+    console.print(Panel.fit(
+        'An agentic tool that lives in your terminal.\n'
+        'Press /exit to quit, /clear to clear memory'
+    ))
 
     workspace = os.getcwd()
     tools = Tools(workspace)
@@ -29,12 +41,22 @@ def main() -> None:
     memory = Memory()
     memory.add(system_message)
 
+    last_interrupt = 0.0
+
     while True:
         try:
             user_input = input('\n> ').strip()
-        except (EOFError, KeyboardInterrupt):
+        except EOFError:
             print('\n* Bye！')
             break
+        except KeyboardInterrupt:
+            now = time.monotonic()
+            if now - last_interrupt <= 2.0:
+                print('\n* Bye！')
+                break
+            last_interrupt = now
+            console.print('\n* 再按一次 Ctrl+C 退出')
+            continue
 
         if not user_input:
             continue
@@ -52,10 +74,10 @@ def main() -> None:
         try:
             result = run_agent(user_input, memory, tools)
         except KeyboardInterrupt:
-            print('\n* 已中断')
+            console.print('\n* 已中断')
             continue
         except Exception as exc:
-            print(f'● this is error:\n{exc}')
+            console.print(Panel(str(exc), title='Error', border_style='red'))
             continue
 
-        print(f'● {result}')
+        console.print(Markdown(result))

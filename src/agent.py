@@ -1,9 +1,13 @@
 import json
 
+from rich.console import Console
+
 from src import llm
 from src.memory import Memory
 from src.tools.registry import Tools
 from src.tools.result import ToolResult
+
+console = Console()
 
 def _run_tool(tools: Tools, call: dict) -> ToolResult:
     """解析一条 tool_call 并执行，参数错误也返回错误结果不抛异常。"""
@@ -31,7 +35,7 @@ def run(user_input: str, memory: Memory, tools: Tools) -> str:
     try:
         while True:
             step += 1
-            print(f'* [step-{step}] touch llm', flush=True)
+            console.print(f'[dim]* \[step-{step}] touch llm[/dim]')
 
             message = llm.chat(memory, tools.schemas())
             memory.add(message)
@@ -40,12 +44,12 @@ def run(user_input: str, memory: Memory, tools: Tools) -> str:
 
             if not tool_calls:
                 content = message.get('content') or ''
-                print(f'* [step-{step}] final', flush=True)
+                console.print(f'[green]* \[step-{step}] final[/green]')
                 return content
 
             for call in tool_calls:
                 name = (call.get('function') or {}).get('name', '')
-                print(f'* [step-{step}] tool use, name={name}', flush=True)
+                console.print(f'[cyan]* \[step-{step}] tool use, name={name}[/cyan]')
 
                 result = _run_tool(tools, call)
 
