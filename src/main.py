@@ -8,6 +8,7 @@ from rich.panel import Panel
 from src import settings
 from src.agent import run as run_agent
 from src.memory import Memory
+from src.project_rules import load_project_rules
 from src.prompt import system_prompt
 from src.tools.registry import Tools
 
@@ -32,6 +33,8 @@ def main() -> None:
 
     prompt = system_prompt.replace(
         '{workspace}', workspace.replace(os.sep, '/')
+    ).replace(
+        '{project_rules}', load_project_rules(workspace) or '（无）',
     )
 
     system_message = {
