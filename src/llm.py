@@ -1,9 +1,9 @@
+import time
+
 import requests
 
 from src import settings
 from src.memory import Memory
-
-TIMEOUT = (5.0, 300.0)
 
 
 def chat(memory: Memory, tools: list) -> dict:
@@ -29,12 +29,30 @@ def chat(memory: Memory, tools: list) -> dict:
         }
     }
 
-    response = requests.post(
-        url,
-        headers=headers,
-        json=payload,
-        timeout=TIMEOUT
-    )
+    # just retry 1
+    for attempt in range(2):
+        retryable_status = {429, 500, 502, 503, 504}
+
+        try:
+            response = requests.post(
+                url, headers=headers,
+                json=payload,
+                timeout=(5.0, 300.0)
+            )
+            if response.status_code in retryable_status and attempt == 0:
+                if response.status_code == 429:
+                    wait = int(response.headers.get('Retry-After', 3))
+                else:
+                    wait = 1
+                time.sleep(wait)
+                continue
+
+            response.raise_for_status()
+        except (requests.exceptions.Timeout, requests.exceptions.ConnectionError) as e:
+            if attempt == 0:
+                time.sleep(1)
+                continue
+            raise RuntimeError(f'LLM 重试失败\n{e}')
 
     if response.status_code >= 400:
         raise RuntimeError(f'LLM 返回 HTTP {response.status_code}：{response.text[:500]}')

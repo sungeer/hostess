@@ -7,9 +7,6 @@ from src.tools.web_common import normalize, strip_tags
 
 DEFAULT_COUNT = 5
 MAX_COUNT = 10
-SEARCH_URL = 'https://duckduckgo.com/html/'
-USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'
-TIMEOUT = 20.0
 
 NAME = 'web_search'
 DESCRIPTION = '在线搜索网页，返回标题、URL 和摘要；需要读具体页面内容时用 web_fetch。'
@@ -62,12 +59,13 @@ def _format_results(query: str, items: list[dict], count: int) -> str:
 
 
 def run(workspace, query: str, count: int = DEFAULT_COUNT) -> ToolResult:
+    headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
+    params = {'q': query}
+    search_url = 'https://duckduckgo.com/html/'
     try:
         response = requests.get(
-            SEARCH_URL,
-            params={'q': query},
-            headers={'User-Agent': USER_AGENT},
-            timeout=TIMEOUT
+            search_url, params=params,
+            headers=headers, timeout=20.0
         )
     except RuntimeError as exc:
         return ToolResult.error(f'错误：HTTP 客户端未初始化 — {exc}')
